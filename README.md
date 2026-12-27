@@ -10,6 +10,9 @@ course completion June 2027) during the Feb–Mar 2027 application peak.
 > This tool surfaces eligibility wording and flags ambiguity. It is not
 > immigration advice.
 
+**Live demo:** https://eligibility-checker-w8ce.onrender.com
+(free tier — first load after idle can take about a minute to wake).
+
 ## Why Rust
 
 The verdict logic is a state machine over eligibility categories, and Rust
@@ -73,13 +76,13 @@ docker run --rm -p 8080:8080 eligibility-checker
 ```
 
 Multi-stage build, slim runtime, non-root user, `PORT` from the environment.
-No live demo link yet — deployment is the remaining Weekend 2 step.
+Deployed on Render (Singapore, free tier) from this repo's `render.yaml`:
+https://eligibility-checker-w8ce.onrender.com
 
 ## Next (from the project brief)
 
-- **Weekend 2 (26–27 Dec):** deploy the Docker image to a small host, confirm
-  the live URL serves `/` and `/healthz`, link the demo here. Saved postings
-  in SQLite are the first cut if time runs short.
+- **Weekend 2 (26–27 Dec):** done — web UI, Docker, deployed demo linked
+  above. Saved postings in SQLite were cut, as planned.
 - **Weekend 3:** 30-posting hand-labelled evaluation set from the target
   employer list; report extraction accuracy, verdict accuracy, and false-
   "apply" rate here. No metrics are claimed before they are measured.
