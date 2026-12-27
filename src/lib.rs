@@ -8,6 +8,7 @@ pub mod extraction;
 pub mod json;
 pub mod rules;
 pub mod schema;
+pub mod web;
 
 pub use rules::assess;
 pub use schema::{Assessment, Extraction, Profile, Verdict, WorkRights};

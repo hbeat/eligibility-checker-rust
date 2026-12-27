@@ -1,0 +1,14 @@
+# Render Blueprint for the Graduate Role Eligibility Checker demo.
+# Free plan spins down after 15 idle minutes (~1 min wake); change
+# plan to "starter" ($7/mo) for always-on before sending the link out.
+services:
+  - type: web
+    name: eligibility-checker
+    runtime: docker
+    region: singapore
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    envVars:
+      - key: PORT
+        value: "8080"

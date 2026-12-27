@@ -4,8 +4,14 @@ version = "0.1.0"
 edition = "2021"
 description = "Extract work-rights, deadline and graduation-window facts from graduate job postings and give an apply/skip/verify verdict for a saved profile."
 license = "MIT"
+default-run = "eligibility-checker"
 
-# Weekend 1 is deliberately dependency-free: the schema, rules and baseline
-# extractor are pure std, so `cargo test` works offline. Add serde/axum in
-# Weekend 2 when the web UI lands.
+# The core (schema, rules, baseline extractor) stays pure std. Weekend 2
+# adds only the web layer: axum + tokio. Request/response JSON reuses the
+# existing hand-rolled parser and Assessment::to_json, so no serde yet.
 [dependencies]
+axum = "0.8"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }

@@ -27,18 +27,23 @@ fall-through, no false "apply" from an unhandled case.
   *apply* (`src/rules.rs`).
 - **No verdict without evidence.** Every assessment quotes the posting.
 
-## Status: Weekend 1 scaffold (19 Dec 2026)
+## Status: Weekend 2 scaffold (24 Dec 2026, ahead of 26–27 Dec)
 
-Working now, zero dependencies (pure `std`), so it builds offline:
+The core (schema, rules, baseline extractor) is still pure `std`; the web
+layer adds only `axum` + `tokio`. Request/response JSON reuses the
+hand-rolled parser and `Assessment::to_json`, so there is no `serde` yet.
+
+Working now:
 
 - Schema + profile model, exhaustive verdict rules, LLM extraction prompt and
-  strict JSON validation, a small hand-rolled JSON parser (swap for
-  `serde_json` in Weekend 2)
+  strict JSON validation
 - A keyword baseline extractor so the pipeline runs today; its failures on
   the eval set will justify (and benchmark) the LLM extractor
-- CLI + 5 example postings modelled on real eligibility patterns
-  (485 accepted, citizens/PR only, Thai authorisation, ambiguous "unlimited",
-  not stated) + 8 integration tests
+- CLI + web UI over the same pipeline, 5 example postings modelled on real
+  eligibility patterns (485 accepted, citizens/PR only, Thai authorisation,
+  ambiguous "unlimited", not stated)
+- 11 tests: 8 integration + 3 endpoint tests (`POST /assess` returns `apply`
+  for the 485 example and `verify` for the ambiguous one; `GET /healthz`)
 
 ```bash
 cargo test
@@ -47,10 +52,34 @@ cat posting.txt | cargo run -- -
 cargo run -- posting.txt --thai-citizen yes
 ```
 
+### Web UI
+
+```bash
+cargo run --bin web            # http://127.0.0.1:8080
+PORT=3000 cargo run --bin web  # PORT env var, default 8080
+```
+
+`GET /` serves one page (paste posting, Thai citizen yes/no/unknown, submit;
+renders verdict, reasons, and quoted evidence). `POST /assess` accepts
+`{"text": "...", "thai_citizen": "yes"|"no"|"unknown"}` and returns the
+assessment JSON. `GET /healthz` returns `ok`. Requests are logged to stdout
+as one JSON line each (method, path, status, latency — never posting text).
+
+### Docker
+
+```bash
+docker build -t eligibility-checker .
+docker run --rm -p 8080:8080 eligibility-checker
+```
+
+Multi-stage build, slim runtime, non-root user, `PORT` from the environment.
+No live demo link yet — deployment is the remaining Weekend 2 step.
+
 ## Next (from the project brief)
 
-- **Weekend 2:** minimal web UI (axum + serde), saved postings in SQLite,
-  Docker + CI + deploy, structured logging, health endpoint
+- **Weekend 2 (26–27 Dec):** deploy the Docker image to a small host, confirm
+  the live URL serves `/` and `/healthz`, link the demo here. Saved postings
+  in SQLite are the first cut if time runs short.
 - **Weekend 3:** 30-posting hand-labelled evaluation set from the target
   employer list; report extraction accuracy, verdict accuracy, and false-
   "apply" rate here. No metrics are claimed before they are measured.
@@ -94,6 +123,7 @@ rules.rs        exhaustive match: every eligibility category handled,
     │           or the build breaks
     ▼
 main.rs         CLI, JSON verdict on stdout
+web.rs          axum layer: GET /, POST /assess, GET /healthz (bin/web.rs)
 ```
 
 ## Sister repository
